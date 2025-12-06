@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCTV Installation Cost Calculator</title>
+    <style>
+        /* CSS for Styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .component-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ccc;
+        }
+        .component-item:last-child {
+            border-bottom: none;
+        }
+        .component-item label {
+            flex-grow: 1;
+        }
+        .component-item input[type="number"] {
+            width: 70px;
+            padding: 5px;
+            text-align: right;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .total-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9f7ff;
+            border: 1px solid #007bff;
+            border-radius: 6px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1em;
+            padding: 5px 0;
+        }
+        .final-total {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #d9534f;
+            border-top: 2px solid #007bff;
+            padding-top: 10px;
+            margin-top: 5px;
+        }
+        .price {
+            font-style: italic;
+            color: #555;
+            font-size: 0.9em;
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📹 CCTV Installation Cost Estimator</h2>
+    
+    <h3>1. Components (Hardware & Materials)</h3>
+    <div id="components-list">
+        </div>
+
+    <h3>2. Labor & Service</h3>
+    <div class="component-item">
+        <label for="labor-hours">Estimated Labor Hours (@ ₹400.00/hr)</label>
+        <input type="number" id="labor-hours" value="0" min="0" oninput="calculateCost()">
+    </div>
+    <div class="component-item">
+        <label for="service-fee">Installation Service Fee (Flat)</label>
+        <span class="price">₹500.00</span>
+        <input type="number" id="service-fee" value="1" min="0" oninput="calculateCost()">
+    </div>
+
+    <div class="total-section">
+        <div class="total-row">
+            <span>Subtotal Components:</span>
+            <span id="subtotal-components">₹0.00</span>
+        </div>
+        <div class="total-row">
+            <span>Subtotal Labor & Service:</span>
+            <span id="subtotal-labor">₹0.00</span>
+        </div>
+        <div class="total-row final-total">
+            <span>TOTAL ESTIMATED COST:</span>
+            <span id="final-total">₹0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- JavaScript for Calculation Logic ---
+
+    // 1. Define the Catalog and Rates (The same as your Python catalog)
+    const CATALOG = {
+        // ID (used in HTML): {name: Display Name, price: Price per unit}
+        'dome-cam': { name: 'Dome Camera (2MP)', price: 1500.00 },
+        'IP-cam': { name: 'IP Camera (5MP)', price: 4412.00 },
+        'nvr-32ch': { name: '32-Channel NVR', price: 14400.00 },
+        'dvr-8ch': { name: '8-Channel DVR', price: 7000.00 },
+        'hdd-1tb': { name: '1TB HDD', price: 3500.00 },
+        'POE': { name: 'POE SWITCH 4+2', price: 3700.00 },
+        'TP': { name: 'TP-LINK', price: 4070.00 },
+        'JUNCTION': { name: 'JUNCTION BOX', price: 950.00 },
+        'cat6-INcable': { name: 'Cat6 Cable Indoor (Per Meter)', price: 28.00 },
+        'cat6-cable': { name: 'Cat6 Cable Outdoor (Per Meter)', price: 38.00 },
+        'psu-adapter': { name: 'Power Supply Adapter', price: 450.00 },
+        'connectors': { name: 'BOX & PINS', price: 120.00 }
+    };
+    const LABOR_RATE_PER_HOUR = 400.00;
+    const FLAT_SERVICE_FEE = 500.00;
+    
+
+    // 2. Function to build the HTML catalog dynamically
+    function renderComponentList() {
+        const listContainer = document.getElementById('components-list');
+        let htmlContent = '';
+
+        for (const id in CATALOG) {
+            const item = CATALOG[id];
+            
+            // Create a component row for the web page
+            htmlContent += `
+                <div class="component-item">
+                    <label for="${id}">${item.name}</label>
+                    <span class="price">@ ₹${item.price.toFixed(2)}</span>
+                    <input type="number" id="${id}" value="0" min="0" oninput="calculateCost()">
+                </div>
+            `;
+        }
+        listContainer.innerHTML = htmlContent;
+    }
+
+
+    // 3. Main Calculation Function
+    function calculateCost() {
+        let totalComponentCost = 0;
+
+        // --- Calculate Component Cost ---
+        for (const id in CATALOG) {
+            const price = CATALOG[id].price;
+            // Get the value from the input field corresponding to the item ID
+            const quantity = parseFloat(document.getElementById(id).value) || 0; 
+            
+            totalComponentCost += price * quantity;
+        }
+
+        // --- Calculate Labor & Service Cost ---
+        const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
+        const laborCost = laborHours * LABOR_RATE_PER_HOUR;
+        
+        // Add the flat service fee (assuming 1 unit is always charged if the input is > 0)
+        const serviceFeeQuantity = parseFloat(document.getElementById('service-fee').value) || 0;
+        const serviceFeeCost = serviceFeeQuantity > 0 ? FLAT_SERVICE_FEE : 0;
+        
+        const totalLaborAndService = laborCost + serviceFeeCost;
+
+        // --- Calculate Final Total ---
+        const finalTotal = totalComponentCost + totalLaborAndService;
+
+        // 4. Update the HTML display
+        document.getElementById('subtotal-components').textContent = '₹' + totalComponentCost.toFixed(2);
+        document.getElementById('subtotal-labor').textContent = '₹' + totalLaborAndService.toFixed(2);
+        document.getElementById('final-total').textContent = '₹' + finalTotal.toFixed(2);
+    }
+
+    // Initialize the page when it loads
+    window.onload = () => {
+        renderComponentList();
+        calculateCost(); // Calculate the initial cost (which should be 0)
+    };
+
+</script>
+</body>
+</html>
